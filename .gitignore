@@ -1,0 +1,15 @@
+# Python virtual environments & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Flask / environment / editor files
+.env
+.vscode/
+.idea/
+
+# Optional: ignore generated SQLite DB if init_db.py seeds it,
+# or remove 'foods.db' below if you want your custom DB committed.
+foods.db

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMR &amp; Sri Lankan / Asian Calorie Tracker</title>
+    <!-- Bootstrap 5 Grid & Modal Utilities -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts & Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,1,0" rel="stylesheet">
+
+    <style>
+        :root {
+            --md-surface: #f4f6fb;
+            --md-card: #ffffff;
+            --md-primary: #4f46e5;       /* Vibrant Indigo */
+            --md-primary-soft: #eef2ff;
+            --md-teal: #0d9488;          /* Emerald Teal */
+            --md-teal-soft: #ccfbf1;
+            --md-amber: #d97706;         /* Warm Saffron/Amber */
+            --md-amber-soft: #fef3c7;
+            --md-rose: #e11d48;          /* Coral Rose */
+            --md-rose-soft: #ffe4e6;
+            --md-text: #1e293b;
+            --md-muted: #64748b;
+            --md-border: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--md-surface);
+            color: var(--md-text);
+            font-family: 'Roboto', sans-serif;
+            padding-bottom: 3rem;
+        }
+
+        h1, h2, h3, h4, h5, .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .material-symbols-rounded {
+            font-size: 20px;
+            vertical-align: middle;
+            line-height: 1;
+        }
+
+        /* Material App Bar Banner */
+        .md-hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
+            color: #ffffff;
+            border-radius: 24px;
+            padding: 1.75rem 2rem;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.35);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Material Elevated Cards */
+        .md-card {
+            background: var(--md-card);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 22px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .md-card-header {
+            padding: 1.15rem 1.5rem;
+            border-bottom: 1px solid var(--md-border);
+            background: #ffffff;
+        }
+
+        .md-card-body {
+            padding: 1.5rem;
+        }
+
+        /* Material Filled / Outlined Inputs */
+        .md-field-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--md-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .md-input, .md-select {
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            background-color: #f8fafc;
+            padding: 0.6rem 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .md-input:focus, .md-select:focus {
+            background-color: #ffffff;
+            border-color: var(--md-primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+        }
+
+        /* Colorful Metric Tiles */
+        .metric-tile {
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tile-bmr {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            border: 1px solid #c7d2fe;
+            color: #3730a3;
+        }
+
+        .tile-req {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .tile-value {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        /* Material FAB / Pill Buttons */
+        .btn-md-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 0.55rem 1.25rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-md-primary:hover:not(:disabled) {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-md-primary:disabled {
+            opacity: 0.55;
+            box-shadow: none;
+        }
+
+        /* Table & Progress Bar */
+        .md-table thead th {
+            background-color: #f8fafc;
+            color: var(--md-muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--md-border);
+            padding: 0.85rem 1rem;
+        }
+
+        .md-table tbody td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .md-table tfoot td {
+            background-color: #f8fafc;
+            padding: 0.85rem 1rem;
+        }
+
+        .calorie-progress {
+            height: 10px;
+            border-radius: 999px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+
+        /* Material Modal & Search List */
+        .modal-content {
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+        }
+
+        .md-pills .nav-link {
+            border-radius: 999px;
+            font-weight: 600;
+            color: var(--md-muted);
+            padding: 0.5rem 1.15rem;
+        }
+
+        .md-pills .nav-link.active {
+            background-color: var(--md-primary-soft);
+            color: var(--md-primary);
+        }
+
+        .food-list-item {
+            border-radius: 14px !important;
+            margin-bottom: 0.45rem;
+            border: 1.5px solid #e2e8f0 !important;
+            transition: all 0.15s ease;
+        }
+
+        .food-list-item:hover {
+            border-color: #a5b4fc !important;
+            background-color: #f8fafc;
+        }
+
+        .food-list-item.active {
+            background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+            border-color: #4f46e5 !important;
+            color: #ffffff !important;
+        }
+
+        /* Category Chips */
+        .cat-chip {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+        .cat-sri-lankan { background: #fef3c7; color: #b45309; }
+        .cat-asian      { background: #ffe4e6; color: #be123c; }
+        .cat-fruits     { background: #dcfce7; color: #15803d; }
+        .cat-desserts   { background: #f3e8ff; color: #7e22ce; }
+        .cat-drinks     { background: #e0f2fe; color: #0369a1; }
+
+        /* Small End-of-Page Note Banner */
+        .md-note-banner {
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+            border: 1px solid #c7d2fe;
+            border-radius: 16px;
+            padding: 0.9rem 1.25rem;
+            color: #3730a3;
+            font-size: 0.88rem;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.06);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-4" style="max-width: 920px;">
+    <!-- Colorful Material Hero Header -->
+    <div class="md-hero d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="material-symbols-rounded">local_fire_department</span>
+                <span class="small text-uppercase fw-semibold opacity-75" style="letter-spacing: 0.08em;">Daily Energy &amp; Nutrition</span>
+            </div>
+            <h2 class="mb-0 fw-bold">BMR &amp; Calorie Tracker</h2>
+        </div>
+        <div class="bg-white bg-opacity-25 px-3 py-2 rounded-pill small fw-medium">
+            Sri Lankan &amp; Asian Food Database
+        </div>
+    </div>
+
+    <!-- 1. BMR & Total Calorie Requirement Card -->
+    <div class="md-card">
+        <div class="md-card-header d-flex align-items-center gap-2">
+            <span class="material-symbols-rounded text-primary">calculate</span>
+            <h5 class="mb-0 fw-bold">1. BMR &amp; Daily Calorie Requirement</h5>
+        </div>
+        <div class="md-card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label for="sex" class="md-field-label">Sex</label>
+                    <select id="sex" class="form-select md-select" onchange="calculateBMR()">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="age" class="md-field-label">Age (Years)</label>
+                    <input type="number" id="age" class="form-control md-input" value="35" min="1" oninput="calculateBMR()">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="weight" class="md-field-label">Weight (kg)</label>
+                    <input type="number" id="weight" class="form-control md-input" value="70" step="0.1" min="1" oninput="calculateBMR()">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="height" class="md-field-label">Height (cm)</label>
+                    <input type="number" id="height" class="form-control md-input" value="170" step="0.1" min="1" oninput="calculateBMR()">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="activeCal" class="md-field-label">Active Calories (kcal)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-warning-subtle border-0 text-warning-emphasis rounded-start-3">
+                            <span class="material-symbols-rounded">directions_run</span>
+                        </span>
+                        <input type="number" id="activeCal" class="form-control md-input rounded-end-3" value="300" min="0" oninput="calculateBMR()">
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="metric-tile tile-bmr">
+                        <span class="small fw-semibold opacity-75">Calculated BMR</span>
+                        <div class="tile-value"><span id="bmrDisplay">0</span> <small class="fs-6 fw-normal">kcal</small></div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="metric-tile tile-req">
+                        <span class="small fw-semibold opacity-75">Total Requirement</span>
+                        <div class="tile-value"><span id="totalReqDisplay">0</span> <small class="fs-6 fw-normal">kcal</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Total Food Consumption Card -->
+    <div class="md-card">
+        <div class="md-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-rounded text-success">restaurant</span>
+                <h5 class="mb-0 fw-bold">2. Total Food Consumption</h5>
+            </div>
+            <button type="button" class="btn btn-md-primary d-flex align-items-center gap-1" onclick="openFoodModal()">
+                <span class="material-symbols-rounded">add</span> Add Food
+            </button>
+        </div>
+
+        <!-- Visual Budget Progress Bar -->
+        <div class="px-4 pt-3 pb-2 bg-white">
+            <div class="d-flex justify-content-between small fw-medium mb-1">
+                <span class="text-muted">Daily Intake Progress</span>
+                <span id="progressPercentLabel" class="text-primary fw-bold">0%</span>
+            </div>
+            <div class="calorie-progress">
+                <div id="calorieProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table md-table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 7%;">#</th>
+                        <th style="width: 48%;">Food</th>
+                        <th style="width: 25%;">Qty / Size</th>
+                        <th style="width: 15%;" class="text-end">Calories</th>
+                        <th style="width: 5%;"></th>
+                    </tr>
+                </thead>
+                <tbody id="foodTableBody">
+                    <tr id="emptyRow">
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <span class="material-symbols-rounded d-block mb-2 fs-1 text-primary opacity-50">lunch_dining</span>
+                            No food items added yet. Click <strong>+ Add Food</strong> to log your meal.
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-semibold text-muted">Total Consumed Calories:</td>
+                        <td class="text-end fw-bold fs-6 text-primary" id="totalConsumedDisplay">0 kcal</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end fw-semibold text-muted">Remaining Calorie Budget:</td>
+                        <td class="text-end fw-bold fs-6" id="remainingDisplay">0 kcal</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Small End-of-Page Note Banner -->
+    <div class="md-note-banner d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2">
+            <span class="material-symbols-rounded flex-shrink-0">info</span>
+            <span>
+                <strong>Note:</strong> Calorie values are estimates for general tracking. Custom and edited foods are saved directly to your local SQLite database.
+            </span>
+        </div>
+        <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-1 fw-bold">©ranga jayasinghe</span>
+    </div>
+</div>
+
+<!-- Material Search & Custom/Edit Food Modal -->
+<div class="modal fade" id="foodModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0 px-4 pt-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-rounded text-primary">menu_book</span>
+                    <h5 class="modal-title fw-bold">Food Database &amp; Entry</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body px-4 pt-3">
+                <ul class="nav nav-pills md-pills gap-2 mb-3" id="foodModalTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active d-flex align-items-center gap-1" id="search-tab" data-bs-toggle="pill" data-bs-target="#searchTabPane" type="button" role="tab">
+                            <span class="material-symbols-rounded">search</span> Search Food
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link d-flex align-items-center gap-1" id="custom-tab" data-bs-toggle="pill" data-bs-target="#customTabPane" type="button" role="tab">
+                            <span class="material-symbols-rounded">add_circle</span> Custom / Edit Food
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Tab 1: Search & Select Existing Food -->
+                    <div class="tab-pane fade show active" id="searchTabPane" role="tabpanel">
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 rounded-start-3">
+                                    <span class="material-symbols-rounded text-muted">search</span>
+                                </span>
+                                <input type="text" id="foodSearchInput" class="form-control md-input border-start-0 rounded-end-3" placeholder="Search Kottu, Red Rice, Papaya, Milk Tea, Soda..." oninput="filterFoods()">
+                            </div>
+                        </div>
+
+                        <div class="list-group mb-3 pe-1" id="foodSearchResults" style="max-height: 230px; overflow-y: auto;"></div>
+
+                        <div class="row g-3">
+                            <div class="col-7">
+                                <label for="sizeSelect" class="md-field-label">Portion / Cup Size</label>
+                                <select id="sizeSelect" class="form-select md-select" onchange="updatePreviewCalories()">
+                                    <option value="0.75">Small</option>
+                                    <option value="1.0" selected>Medium</option>
+                                    <option value="1.35">Large</option>
+                                </select>
+                            </div>
+                            <div class="col-5">
+                                <label for="qtyMultiplier" class="md-field-label">Multiplier (Servings)</label>
+                                <input type="number" id="qtyMultiplier" class="form-control md-input" value="1" min="0.5" step="0.5" oninput="updatePreviewCalories()">
+                            </div>
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-4 d-flex justify-content-between align-items-center" style="background: var(--md-primary-soft); color: var(--md-primary);">
+                            <span class="fw-semibold">Estimated Meal Calories</span>
+                            <span class="fs-5 fw-bold"><span id="modalCalPreview">0</span> kcal</span>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Add or Edit Custom Food in SQLite -->
+                    <div class="tab-pane fade" id="customTabPane" role="tabpanel">
+                        <form id="customFoodForm" onsubmit="saveCustomFood(event)">
+                            <input type="hidden" id="editingFoodId" value="">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-bold text-primary" id="foodFormModeTitle">Create New Food Item</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill d-none" id="cancelEditFoodBtn" onclick="resetCustomFoodForm()">
+                                    Cancel Edit
+                                </button>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="customFoodName" class="md-field-label">Food / Drink / Fruit Name</label>
+                                <input type="text" id="customFoodName" class="form-control md-input" placeholder="e.g. Jaffna Crab Curry or Passionfruit Juice" required>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label for="customFoodCategory" class="md-field-label">Category</label>
+                                    <select id="customFoodCategory" class="form-select md-select">
+                                        <option value="Sri Lankan" selected>Sri Lankan</option>
+                                        <option value="Asian">Asian</option>
+                                        <option value="Fruits">Fruits</option>
+                                        <option value="Desserts">Desserts</option>
+                                        <option value="Soft Drinks">Soft Drinks</option>
+                                        <option value="Drinks">Drinks</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label for="customFoodUnit" class="md-field-label">Size Scale Type</label>
+                                    <select id="customFoodUnit" class="form-select md-select" onchange="updateCustomCalLabel()">
+                                        <option value="portion" selected>Portion (Small / Med / Large)</option>
+                                        <option value="cup">Cup (Small / Med / Big Cup)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="customFoodCalories" class="md-field-label" id="customCalLabel">Medium Portion Calories (kcal)</label>
+                                <input type="number" id="customFoodCalories" class="form-control md-input" min="0" step="1" placeholder="e.g. 250" required>
+                            </div>
+
+                            <div id="customFoodFeedback" class="small mb-2"></div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success rounded-pill py-2 fw-semibold" id="saveCustomFoodBtn">
+                                    Save to Food Database
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 px-4 pb-4 pt-2">
+                <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-md-primary px-4" id="confirmAddBtn" onclick="addFoodToTable()" disabled>Add to Table</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let allFoods = [];
+    let selectedFood = null;
+    let consumedItems = [];
+    let totalRequirement = 0;
+    let foodModalInstance = null;
+
+    function getFoodModal() {
+        if (!foodModalInstance) {
+            foodModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('foodModal'));
+        }
+        return foodModalInstance;
+    }
+
+    function getCategoryChipClass(category) {
+        const cat = (category || '').toLowerCase();
+        if (cat.includes('sri lankan')) return 'cat-sri-lankan';
+        if (cat.includes('asian')) return 'cat-asian';
+        if (cat.includes('fruit')) return 'cat-fruits';
+        if (cat.includes('dessert')) return 'cat-desserts';
+        return 'cat-drinks';
+    }
+
+    // 1. BMR Calculation (Mifflin-St Jeor Equation)
+    function calculateBMR() {
+        const sex = document.getElementById('sex').value;
+        const age = parseFloat(document.getElementById('age').value) || 0;
+        const weight = parseFloat(document.getElementById('weight').value) || 0;
+        const height = parseFloat(document.getElementById('height').value) || 0;
+        const activeCal = parseFloat(document.getElementById('activeCal').value) || 0;
+
+        let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+        bmr += (sex === 'male') ? 5 : -161;
+        bmr = Math.max(0, Math.round(bmr));
+
+        totalRequirement = bmr + Math.round(activeCal);
+
+        document.getElementById('bmrDisplay').innerText = bmr;
+        document.getElementById('totalReqDisplay').innerText = totalRequirement;
+        renderTable();
+    }
+
+    // 2. Fetch Food Database from Flask API
+    async function loadFoods() {
+        const container = document.getElementById('foodSearchResults');
+        container.innerHTML = `<div class="list-group-item border-0 text-muted small">Loading foods...</div>`;
+
+        try {
+            const res = await fetch('/api/foods');
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            allFoods = await res.json();
+            filterFoods();
+        } catch (err) {
+            console.error('Failed to load foods:', err);
+            container.innerHTML = `<div class="list-group-item border-0 text-danger small">Could not load foods from /api/foods. Check Flask console.</div>`;
+        }
+    }
+
+    async function openFoodModal() {
+        document.getElementById('foodSearchInput').value = '';
+        document.getElementById('qtyMultiplier').value = '1';
+        selectedFood = null;
+        document.getElementById('confirmAddBtn').disabled = true;
+        document.getElementById('modalCalPreview').innerText = '0';
+        resetCustomFoodForm();
+
+        const searchTab = new bootstrap.Tab(document.getElementById('search-tab'));
+        searchTab.show();
+
+        getFoodModal().show();
+        await loadFoods();
+    }
+
+    function filterFoods() {
+        const query = document.getElementById('foodSearchInput').value.trim().toLowerCase();
+        const container = document.getElementById('foodSearchResults');
+        container.innerHTML = '';
+
+        if (!allFoods.length) {
+            container.innerHTML = `<div class="list-group-item border-0 text-warning-emphasis bg-warning-subtle rounded-3 small">Food database is empty. Add items using the <strong>Custom / Edit Food</strong> tab or run <code>init_db.py</code>.</div>`;
+            return;
+        }
+
+        const filtered = allFoods.filter(f =>
+            f.name.toLowerCase().includes(query) ||
+            (f.category && f.category.toLowerCase().includes(query))
+        );
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="list-group-item border-0 text-muted small">No foods match "${query}".</div>`;
+            return;
+        }
+
+        filtered.forEach(food => {
+            const isSelected = selectedFood?.id === food.id;
+            const row = document.createElement('div');
+            row.role = 'button';
+            row.tabIndex = 0;
+            row.className = `list-group-item list-group-item-action food-list-item d-flex justify-content-between align-items-center ${isSelected ? 'active' : ''}`;
+            row.onclick = () => selectFoodByObj(food);
+
+            const chipClass = isSelected ? 'bg-white text-primary' : getCategoryChipClass(food.category);
+            const infoDiv = document.createElement('div');
+            infoDiv.innerHTML = `
+                <div class="fw-semibold">${food.name}</div>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                    <span class="cat-chip ${chipClass}">${food.category}</span>
+                    <small class="${isSelected ? 'text-white-50' : 'text-muted'}">${food.base_calories} kcal (Med ${food.unit_type})</small>
+                </div>
+            `;
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'd-flex gap-1 ms-2';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = `btn btn-sm rounded-circle ${isSelected ? 'btn-light' : 'btn-outline-secondary'}`;
+            editBtn.style.width = '32px';
+            editBtn.style.height = '32px';
+            editBtn.style.padding = '0';
+            editBtn.title = 'Edit food in database';
+            editBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:16px;">edit</span>';
+            editBtn.onclick = (e) => {
+                e.stopPropagation();
+                startEditFood(food);
+            };
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = `btn btn-sm rounded-circle ${isSelected ? 'btn-danger' : 'btn-outline-danger'}`;
+            deleteBtn.style.width = '32px';
+            deleteBtn.style.height = '32px';
+            deleteBtn.style.padding = '0';
+            deleteBtn.title = 'Delete food from database';
+            deleteBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:16px;">delete</span>';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteFoodFromDb(food);
+            };
+
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+            row.appendChild(infoDiv);
+            row.appendChild(actionsDiv);
+            container.appendChild(row);
+        });
+    }
+
+    function selectFoodByObj(food) {
+        selectedFood = food;
+        const sizeSelect = document.getElementById('sizeSelect');
+        if (food.unit_type === 'cup') {
+            sizeSelect.options[0].text = 'Small Cup';
+            sizeSelect.options[1].text = 'Medium Cup';
+            sizeSelect.options[2].text = 'Big Cup';
+        } else {
+            sizeSelect.options[0].text = 'Small';
+            sizeSelect.options[1].text = 'Medium';
+            sizeSelect.options[2].text = 'Large';
+        }
+        document.getElementById('confirmAddBtn').disabled = false;
+        filterFoods();
+        updatePreviewCalories();
+    }
+
+    function updatePreviewCalories() {
+        if (!selectedFood) return;
+        const sizeMult = parseFloat(document.getElementById('sizeSelect').value);
+        const qty = parseFloat(document.getElementById('qtyMultiplier').value) || 1;
+        const cal = Math.round(selectedFood.base_calories * sizeMult * qty);
+        document.getElementById('modalCalPreview').innerText = cal;
+    }
+
+    function updateCustomCalLabel() {
+        const unitType = document.getElementById('customFoodUnit').value;
+        document.getElementById('customCalLabel').innerText = unitType === 'cup'
+            ? 'Medium Cup Calories (kcal)'
+            : 'Medium Portion Calories (kcal)';
+    }
+
+    function startEditFood(food) {
+        document.getElementById('editingFoodId').value = food.id;
+        document.getElementById('customFoodName').value = food.name;
+        document.getElementById('customFoodCategory').value = food.category || 'Sri Lankan';
+        document.getElementById('customFoodUnit').value = food.unit_type || 'portion';
+        document.getElementById('customFoodCalories').value = food.base_calories;
+        updateCustomCalLabel();
+
+        document.getElementById('foodFormModeTitle').innerText = `Editing: ${food.name}`;
+        document.getElementById('saveCustomFoodBtn').innerText = 'Update Food in Database';
+        document.getElementById('saveCustomFoodBtn').className = 'btn btn-warning rounded-pill py-2 fw-semibold';
+        document.getElementById('cancelEditFoodBtn').classList.remove('d-none');
+        document.getElementById('customFoodFeedback').innerText = '';
+
+        const customTab = new bootstrap.Tab(document.getElementById('custom-tab'));
+        customTab.show();
+    }
+
+    function resetCustomFoodForm() {
+        document.getElementById('customFoodForm').reset();
+        document.getElementById('editingFoodId').value = '';
+        document.getElementById('foodFormModeTitle').innerText = 'Create New Food Item';
+        document.getElementById('saveCustomFoodBtn').innerText = 'Save to Food Database';
+        document.getElementById('saveCustomFoodBtn').className = 'btn btn-success rounded-pill py-2 fw-semibold';
+        document.getElementById('cancelEditFoodBtn').classList.add('d-none');
+        document.getElementById('customFoodFeedback').innerText = '';
+        updateCustomCalLabel();
+    }
+
+    async function saveCustomFood(event) {
+        event.preventDefault();
+        const feedbackEl = document.getElementById('customFoodFeedback');
+        const submitBtn = document.getElementById('saveCustomFoodBtn');
+        const editingId = document.getElementById('editingFoodId').value;
+
+        const payload = {
+            name: document.getElementById('customFoodName').value.trim(),
+            category: document.getElementById('customFoodCategory').value,
+            unit_type: document.getElementById('customFoodUnit').value,
+            base_calories: parseInt(document.getElementById('customFoodCalories').value, 10)
+        };
+
+        if (!payload.name || Number.isNaN(payload.base_calories)) {
+            feedbackEl.className = 'small mb-2 text-danger';
+            feedbackEl.innerText = 'Please enter a valid food name and calorie value.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        feedbackEl.className = 'small mb-2 text-muted';
+        feedbackEl.innerText = editingId ? 'Updating food...' : 'Saving to database...';
+
+        try {
+            const url = editingId ? `/api/foods/${editingId}` : '/api/foods';
+            const method = editingId ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || `HTTP ${res.status}`);
+            }
+
+            await loadFoods();
+            const savedFood = allFoods.find(f => f.id === data.id) || data;
+            resetCustomFoodForm();
+            selectFoodByObj(savedFood);
+
+            const searchTab = new bootstrap.Tab(document.getElementById('search-tab'));
+            searchTab.show();
+        } catch (err) {
+            feedbackEl.className = 'small mb-2 text-danger';
+            feedbackEl.innerText = `Error: ${err.message}`;
+        } finally {
+            submitBtn.disabled = false;
+        }
+    }
+
+    async function deleteFoodFromDb(food) {
+        if (!confirm(`Delete "${food.name}" permanently from the food database?`)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/foods/${food.id}`, { method: 'DELETE' });
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || `HTTP ${res.status}`);
+            }
+
+            if (selectedFood && selectedFood.id === food.id) {
+                selectedFood = null;
+                document.getElementById('confirmAddBtn').disabled = true;
+                document.getElementById('modalCalPreview').innerText = '0';
+            }
+
+            if (document.getElementById('editingFoodId').value === String(food.id)) {
+                resetCustomFoodForm();
+            }
+
+            await loadFoods();
+        } catch (err) {
+            alert(`Could not delete food: ${err.message}`);
+        }
+    }
+
+    function addFoodToTable() {
+        if (!selectedFood) return;
+        const sizeSelect = document.getElementById('sizeSelect');
+        const sizeText = sizeSelect.options[sizeSelect.selectedIndex].text;
+        const sizeMult = parseFloat(sizeSelect.value);
+        const qty = parseFloat(document.getElementById('qtyMultiplier').value) || 1;
+        const calories = Math.round(selectedFood.base_calories * sizeMult * qty);
+
+        consumedItems.push({
+            name: selectedFood.name,
+            category: selectedFood.category,
+            qtyLabel: `${qty} × ${sizeText}`,
+            calories: calories
+        });
+
+        renderTable();
+        getFoodModal().hide();
+    }
+
+    function removeItem(index) {
+        consumedItems.splice(index, 1);
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('foodTableBody');
+        tbody.innerHTML = '';
+
+        if (consumedItems.length === 0) {
+            tbody.innerHTML = `
+                <tr id="emptyRow">
+                    <td colspan="5" class="text-center text-muted py-5">
+                        <span class="material-symbols-rounded d-block mb-2 fs-1 text-primary opacity-50">lunch_dining</span>
+                        No food items added yet. Click <strong>+ Add Food</strong> to log your meal.
+                    </td>
+                </tr>`;
+        }
+
+        let totalConsumed = 0;
+        consumedItems.forEach((item, idx) => {
+            totalConsumed += item.calories;
+            const chipClass = getCategoryChipClass(item.category);
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-semibold text-muted">${idx + 1}</td>
+                    <td>
+                        <div class="fw-semibold">${item.name}</div>
+                        <span class="cat-chip ${chipClass}">${item.category || 'Food'}</span>
+                    </td>
+                    <td><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2">${item.qtyLabel}</span></td>
+                    <td class="text-end fw-bold">${item.calories} kcal</td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" style="width:32px;height:32px;padding:0;" onclick="removeItem(${idx})">
+                            <span class="material-symbols-rounded" style="font-size:17px;">close</span>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('totalConsumedDisplay').innerText = `${totalConsumed} kcal`;
+        const remaining = totalRequirement - totalConsumed;
+        const remEl = document.getElementById('remainingDisplay');
+        remEl.innerText = `${remaining} kcal`;
+        remEl.className = `text-end fw-bold fs-6 ${remaining >= 0 ? 'text-success' : 'text-danger'}`;
+
+        // Update visual progress bar
+        const pct = totalRequirement > 0 ? Math.round((totalConsumed / totalRequirement) * 100) : 0;
+        const clampedPct = Math.min(100, Math.max(0, pct));
+        const bar = document.getElementById('calorieProgressBar');
+        bar.style.width = `${clampedPct}%`;
+        bar.className = `progress-bar ${pct > 100 ? 'bg-danger' : pct >= 85 ? 'bg-warning' : 'bg-success'}`;
+        document.getElementById('progressPercentLabel').innerText = `${pct}% (${totalConsumed} / ${totalRequirement} kcal)`;
+    }
+
+    calculateBMR();
+</script>
+</body>
+</html>
